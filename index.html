@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Split</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF9F6;
+    --surface:#FFFFFF;
+    --ink:#1B1B1B;
+    --muted:#8A8780;
+    --line:#E1DED4;
+    --accent:#3B6E62;
+    --accent-soft:#E7EFEC;
+    --danger:#A6453D;
+    --danger-soft:#F3E7E5;
+    --shadow: 0 1px 2px rgba(20,20,15,.04);
+  }
+  html[data-theme="dark"]{
+    --paper:#16171B;
+    --surface:#1D1F24;
+    --ink:#EDEBE4;
+    --muted:#8D8B85;
+    --line:#33343A;
+    --accent:#63A392;
+    --accent-soft:#20302C;
+    --danger:#D98A82;
+    --danger-soft:#3A2320;
+    --shadow: 0 1px 2px rgba(0,0,0,.3);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Space Grotesk', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:32px 16px 120px;
+    transition:background .15s ease, color .15s ease;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+  .num{ font-family:'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+
+  .page{ max-width:720px; margin:0 auto; }
+
+  header{ margin-bottom:32px; }
+  .header-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.18em;
+    color:var(--muted);
+    text-transform:uppercase;
+  }
+  h1{
+    font-size:30px;
+    font-weight:700;
+    margin:6px 0 0;
+    letter-spacing:-0.01em;
+  }
+  .header-controls{ display:flex; gap:8px; align-items:center; flex:none; }
+  .icon-btn{
+    all:unset; cursor:pointer;
+    width:34px; height:34px;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--line);
+    border-radius:8px;
+    font-size:15px;
+    color:var(--ink);
+    background:var(--surface);
+  }
+  .icon-btn:hover{ border-color:var(--accent); }
+  select.currency-select{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 8px;
+    background:var(--surface);
+    color:var(--ink);
+  }
+  .rule{
+    border:none;
+    border-top:1px dashed var(--line);
+    margin:20px 0 0;
+  }
+
+  section{ margin-bottom:36px; }
+  .section-label{
+    font-size:12px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .section-hint{
+    font-size:11px; letter-spacing:0; text-transform:none; color:var(--muted); font-weight:400;
+  }
+
+  /* Avatars */
+  .avatar{
+    width:22px; height:22px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:10px; font-weight:600; color:#fff;
+    flex:none;
+    font-family:'Space Grotesk', sans-serif;
+  }
+  .avatar.lg{ width:30px; height:30px; font-size:12px; }
+
+  /* People */
+  .people-row{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .chip{
+    display:flex; align-items:center; gap:8px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:5px 8px 5px 6px;
+    font-size:14px;
+    box-shadow:var(--shadow);
+  }
+  .chip button{
+    all:unset;
+    cursor:pointer;
+    width:18px; height:18px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1;
+    flex:none;
+  }
+  .chip button:hover{ background:var(--danger-soft); color:var(--danger); }
+
+  .inline-form{ display:flex; gap:8px; flex-wrap:wrap; }
+  input[type=text], input[type=number], select{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:14px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--surface);
+    color:var(--ink);
+    outline:none;
+  }
+  input[type=number]{ font-family:'IBM Plex Mono', monospace; }
+  input:focus, select:focus{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  input.name-input{ flex:1 1 160px; min-width:0; }
+  input.rate-field-input{ width:100px; }
+
+  .btn{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:14px;
+    font-weight:500;
+    cursor:pointer;
+    border:1px solid var(--accent);
+    background:var(--accent);
+    color:#fff;
+    padding:10px 16px;
+    border-radius:8px;
+    white-space:nowrap;
+  }
+  .btn:hover{ opacity:.9; }
+  .btn:active{ transform:translateY(1px); }
+  .btn.secondary{ background:transparent; color:var(--accent); }
+  .btn.small{ padding:7px 13px; font-size:13px; }
+  .btn.ghost{
+    background:transparent; color:var(--muted); border-color:var(--line);
+  }
+  .btn.ghost:hover{ color:var(--danger); border-color:var(--danger); }
+
+  /* Adjustments */
+  .adjust-panel{
+    display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px;
+  }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field label{ font-size:11px; color:var(--muted); letter-spacing:.04em; text-transform:uppercase; }
+  .field input, .field select{ width:110px; }
+  .field.grow{ flex:1 1 160px; }
+  .field.grow select{ width:100%; }
+
+  /* Item cards */
+  .item-card{
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--surface);
+    padding:14px 16px;
+    margin-bottom:10px;
+    box-shadow:var(--shadow);
+  }
+  .item-card-head{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+  .item-title{ font-weight:500; flex:1 1 120px; min-width:0; word-break:break-word; }
+  .rate-field{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+  .rate-field input{ width:80px; padding:6px 8px; }
+  .amount-badge{ font-weight:600; font-size:15px; margin-left:auto; }
+  .item-card-actions{ display:flex; gap:6px; }
+
+  .qty-wrap{ display:flex; flex-wrap:wrap; gap:8px; }
+  .qty-chip{
+    display:flex; align-items:center; gap:6px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:5px 10px 5px 8px;
+    background:var(--paper);
+  }
+  .qty-chip .dot{ width:8px; height:8px; border-radius:50%; flex:none; }
+  .qty-chip .pname{ font-size:12px; color:var(--muted); white-space:nowrap; }
+  .qty-chip input{
+    width:44px; border:none; background:transparent; padding:2px 0;
+    text-align:center; font-size:13px;
+  }
+  .qty-chip input:focus{ box-shadow:none; }
+
+  .row-split{
+    all:unset; cursor:pointer; color:var(--accent); font-size:12px; padding:6px 10px;
+    border:1px solid var(--accent); border-radius:12px; flex:none;
+  }
+  .row-split:hover{ background:var(--accent-soft); }
+  .row-remove{
+    all:unset; cursor:pointer; color:var(--muted); font-size:14px; padding:6px 8px; flex:none;
+  }
+  .row-remove:hover{ color:var(--danger); }
+
+  .split-panel{
+    margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);
+    display:flex; flex-wrap:wrap; gap:14px; align-items:center;
+  }
+  .split-panel .field-label{ font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
+  .split-people{ display:flex; flex-wrap:wrap; gap:8px 14px; flex:1 1 160px; }
+  .split-people label{ display:flex; align-items:center; gap:6px; font-size:13px; white-space:nowrap; }
+  .split-people input[type=checkbox]{ accent-color:var(--accent); }
+  .split-actions{ display:flex; gap:8px; }
+
+  .empty{
+    padding:24px 16px;
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+    border:1px dashed var(--line);
+    border-radius:10px;
+  }
+
+  .add-item-row{ margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+
+  /* Totals */
+  .totals-card{
+    border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:6px 16px;
+  }
+  .total-line{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:12px 0; font-size:15px; gap:10px;
+  }
+  .total-line + .total-line{ border-top:1px solid var(--line); }
+  .total-line .who{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .total-line .name{ font-weight:500; }
+  .total-line .sub{ font-size:11px; color:var(--muted); display:block; }
+  .total-line .amt{ font-weight:500; flex:none; }
+
+  .grand{
+    margin-top:6px; padding:16px 0 6px;
+    border-top:1px solid var(--ink);
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:19px; font-weight:700;
+  }
+  .grand .breakdown{ font-size:11px; font-weight:400; color:var(--muted); font-family:'IBM Plex Mono', monospace; margin-top:4px; }
+
+  .totals-actions{ display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+
+  /* torn edge signature */
+  .tear{
+    height:14px; margin-top:28px;
+    background:
+      linear-gradient(135deg, var(--paper) 50%, transparent 50%) 0 0/14px 14px repeat-x,
+      linear-gradient(-135deg, var(--paper) 50%, transparent 50%) 0 0/14px 14px repeat-x;
+    background-color:var(--surface);
+    border-bottom:1px solid var(--line);
+  }
+  footer{
+    text-align:center; color:var(--muted); font-size:12px;
+    margin-top:20px; font-family:'IBM Plex Mono', monospace;
+    display:flex; flex-direction:column; gap:10px; align-items:center;
+  }
+  .link-btn{
+    all:unset; cursor:pointer; color:var(--muted); font-size:11px;
+    text-decoration:underline; text-underline-offset:2px;
+  }
+  .link-btn:hover{ color:var(--danger); }
+
+  /* sticky mobile total bar */
+  .sticky-bar{
+    display:none;
+    position:fixed; left:0; right:0; bottom:0;
+    background:var(--surface);
+    border-top:1px solid var(--line);
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    align-items:center; justify-content:space-between;
+    box-shadow:0 -2px 8px rgba(0,0,0,.06);
+    z-index:20;
+  }
+  .sticky-bar .label{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+  .sticky-bar .val{ font-size:18px; font-weight:700; }
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%, 12px);
+    background:var(--ink); color:var(--paper);
+    padding:10px 18px; border-radius:20px; font-size:13px;
+    opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease;
+    z-index:30;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  @media (max-width:560px){
+    h1{ font-size:24px; }
+    body{ padding:24px 14px 96px; }
+    .sticky-bar{ display:flex; }
+    .amount-badge{ margin-left:0; flex-basis:100%; order:3; text-align:right; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="eyebrow">Bill Split</div>
+        <h1>Split the check</h1>
+      </div>
+      <div class="header-controls">
+        <select class="currency-select" id="currencySelect" onchange="changeCurrency(this.value)" aria-label="Currency">
+          <option value="₹">₹ INR</option>
+          <option value="$">$ USD</option>
+          <option value="€">€ EUR</option>
+          <option value="£">£ GBP</option>
+        </select>
+        <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark mode">☾</button>
+      </div>
+    </div>
+    <hr class="rule" />
+  </header>
+
+  <section>
+    <div class="section-label">People</div>
+    <div class="people-row" id="peopleRow"></div>
+    <div class="inline-form">
+      <input type="text" id="personInput" class="name-input" placeholder="Add a person" aria-label="Person name" />
+      <button class="btn" onclick="addPerson()">Add</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Items</div>
+    <div id="itemsList"></div>
+    <div class="add-item-row">
+      <input type="text" id="itemNameInput" class="name-input" placeholder="Item name" aria-label="Item name" />
+      <input type="number" id="itemRateInput" class="rate-field-input" placeholder="Rate / unit" min="0" step="0.01" aria-label="Rate per unit" />
+      <button class="btn" onclick="addItem()">Add item</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Adjustments <span class="section-hint">applied proportionally to each person's share</span></div>
+    <div class="adjust-panel">
+      <div class="field">
+        <label for="taxInput">Tax %</label>
+        <input type="number" id="taxInput" min="0" step="0.01" value="0" onchange="updateCharge('taxPct', this.value)" />
+      </div>
+      <div class="field">
+        <label for="serviceInput">Service %</label>
+        <input type="number" id="serviceInput" min="0" step="0.01" value="0" onchange="updateCharge('servicePct', this.value)" />
+      </div>
+      <div class="field">
+        <label for="discountInput">Discount %</label>
+        <input type="number" id="discountInput" min="0" step="0.01" value="0" onchange="updateCharge('discountPct', this.value)" />
+      </div>
+      <div class="field grow">
+        <label for="payerSelect">Who paid the bill?</label>
+        <select id="payerSelect" onchange="changePayer(this.value)">
+          <option value="">Split evenly — no one fronted it</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="totals-section">
+    <div class="section-label" id="totalsLabel">Owed per person</div>
+    <div class="totals-card">
+      <div id="totalsList"></div>
+      <div class="grand">
+        <span>Total</span>
+        <span>
+          <span class="num" id="grandTotal">₹0.00</span>
+          <div class="breakdown num" id="grandBreakdown"></div>
+        </span>
+      </div>
+    </div>
+    <div class="totals-actions">
+      <button class="btn secondary small" onclick="copySummary()">Copy summary</button>
+    </div>
+  </section>
+
+  <div class="tear"></div>
+  <footer>
+    <span>everyone pays exactly what they had</span>
+    <button class="link-btn" onclick="resetAll()">Reset all data</button>
+  </footer>
+</div>
+
+<div class="sticky-bar" id="stickyBar">
+  <span class="label">Total</span>
+  <span class="val num" id="stickyTotal">₹0.00</span>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'splitapp_state_v2';
+  const PALETTE = ['#3B6E62','#A6743B','#3E5C87','#8A4B5E','#5C7A3B','#6B5B95','#B5544B','#3B7A94'];
+
+  let people = [];   // {id, name, color}
+  let items = [];    // {id, name, rate, qtys:{personId:qty}, splitOpen}
+  let charges = { taxPct: 0, servicePct: 0, discountPct: 0 };
+  let payerId = null;
+  let currency = '₹';
+  let theme = null;
+  let nextId = 1;
+
+  function uid(){ return nextId++; }
+
+  /* ---------- persistence ---------- */
+  function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ people, items, charges, payerId, currency, theme }));
+    }catch(e){ /* storage unavailable — ignore */ }
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      const s = JSON.parse(raw);
+      people = Array.isArray(s.people) ? s.people : [];
+      items = Array.isArray(s.items) ? s.items.map(it => ({ ...it, splitOpen:false })) : [];
+      charges = s.charges || { taxPct:0, servicePct:0, discountPct:0 };
+      payerId = s.payerId || null;
+      currency = s.currency || '₹';
+      theme = s.theme || null;
+      let maxId = 0;
+      people.forEach(p => { maxId = Math.max(maxId, p.id); });
+      items.forEach(it => { maxId = Math.max(maxId, it.id); });
+      nextId = maxId + 1;
+    }catch(e){ /* corrupt state — start fresh */ }
+  }
+
+  function resetAll(){
+    if(!confirm('Clear everyone and start over? This cannot be undone.')) return;
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    people = []; items = []; charges = { taxPct:0, servicePct:0, discountPct:0 }; payerId = null; nextId = 1;
+    render();
+  }
+
+  /* ---------- theme & currency ---------- */
+  function applyTheme(t){
+    document.documentElement.setAttribute('data-theme', t);
+    const btn = document.getElementById('themeToggle');
+    if(btn) btn.textContent = t === 'dark' ? '☀' : '☾';
+  }
+
+  function toggleTheme(){
+    theme = (theme === 'dark') ? 'light' : 'dark';
+    applyTheme(theme);
+    saveState();
+  }
+
+  function changeCurrency(v){
+    currency = v;
+    saveState();
+    render();
+  }
+
+  /* ---------- people ---------- */
+  function addPerson(){
+    const input = document.getElementById('personInput');
+    const name = input.value.trim();
+    if(!name) return;
+    const id = uid();
+    const color = PALETTE[people.length % PALETTE.length];
+    people.push({ id, name, color });
+    items.forEach(it => it.qtys[id] = 0);
+    input.value = '';
+    input.focus();
+    render();
+  }
+
+  function removePerson(id){
+    const person = people.find(p => p.id === id);
+    const hasQty = items.some(it => (it.qtys[id] || 0) > 0);
+    if(hasQty && !confirm(`${person ? person.name : 'This person'} has items assigned. Remove anyway?`)) return;
+    people = people.filter(p => p.id !== id);
+    items.forEach(it => delete it.qtys[id]);
+    if(payerId === id) payerId = null;
+    render();
+  }
+
+  function initials(name){
+    return name.trim().split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase();
+  }
+
+  /* ---------- items ---------- */
+  function addItem(){
+    const nameInput = document.getElementById('itemNameInput');
+    const rateInput = document.getElementById('itemRateInput');
+    const name = nameInput.value.trim();
+    const rate = parseFloat(rateInput.value);
+    if(!name || isNaN(rate)) return;
+    const qtys = {};
+    people.forEach(p => qtys[p.id] = 0);
+    items.push({ id: uid(), name, rate, qtys, splitOpen: false });
+    nameInput.value = '';
+    rateInput.value = '';
+    nameInput.focus();
+    render();
+  }
+
+  function removeItem(id){
+    items = items.filter(it => it.id !== id);
+    render();
+  }
+
+  function updateRate(itemId, value){
+    const item = items.find(it => it.id === itemId);
+    if(!item) return;
+    item.rate = parseFloat(value) || 0;
+    renderNumbers();
+    saveState();
+  }
+
+  function updateQty(itemId, personId, value){
+    const item = items.find(it => it.id === itemId);
+    if(!item) return;
+    item.qtys[personId] = parseFloat(value) || 0;
+    renderNumbers();
+    saveState();
+  }
+
+  function toggleSplit(itemId){
+    const item = items.find(it => it.id === itemId);
+    if(!item) return;
+    item.splitOpen = !item.splitOpen;
+    render();
+  }
+
+  function applySplit(itemId){
+    const item = items.find(it => it.id === itemId);
+    if(!item) return;
+    const qtyInput = document.getElementById('splitQty_' + itemId);
+    const totalQty = parseFloat(qtyInput.value);
+    if(isNaN(totalQty)){ qtyInput.focus(); return; }
+    const included = people.filter(p => {
+      const cb = document.getElementById('splitInc_' + itemId + '_' + p.id);
+      return cb && cb.checked;
+    });
+    people.forEach(p => { item.qtys[p.id] = 0; });
+    if(included.length > 0){
+      const share = totalQty / included.length;
+      included.forEach(p => { item.qtys[p.id] = share; });
+    }
+    item.splitOpen = false;
+    render();
+  }
+
+  function trimNum(n){
+    if(!n) return 0;
+    return Math.round(n * 10000) / 10000;
+  }
+
+  /* ---------- charges & payer ---------- */
+  function updateCharge(key, value){
+    charges[key] = parseFloat(value) || 0;
+    renderNumbers();
+    saveState();
+  }
+
+  function changePayer(value){
+    payerId = value ? parseInt(value, 10) : null;
+    render();
+  }
+
+  /* ---------- calculations ---------- */
+  function itemAmount(item){
+    return people.reduce((sum, p) => sum + (item.qtys[p.id] || 0) * item.rate, 0);
+  }
+
+  function grandSubtotal(){
+    return items.reduce((sum, it) => sum + itemAmount(it), 0);
+  }
+
+  function personSubtotal(personId){
+    return items.reduce((sum, it) => sum + (it.qtys[personId] || 0) * it.rate, 0);
+  }
+
+  function chargeAmounts(){
+    const sub = grandSubtotal();
+    const tax = sub * (charges.taxPct || 0) / 100;
+    const service = sub * (charges.servicePct || 0) / 100;
+    const discount = sub * (charges.discountPct || 0) / 100;
+    return { tax, service, discount, net: tax + service - discount };
+  }
+
+  function personTotal(personId){
+    const sub = personSubtotal(personId);
+    const gs = grandSubtotal();
+    if(gs <= 0) return 0;
+    const { net } = chargeAmounts();
+    return sub + (sub / gs) * net;
+  }
+
+  function grandFinalTotal(){
+    return grandSubtotal() + chargeAmounts().net;
+  }
+
+  function fmt(n){
+    const locale = currency === '₹' ? 'en-IN' : 'en-US';
+    return currency + (n || 0).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  /* ---------- render ---------- */
+  function render(){
+    // theme (only set attribute if not yet applied this call, applyTheme handles it)
+    if(theme === null){
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    applyTheme(theme);
+    document.getElementById('currencySelect').value = currency;
+
+    // People chips
+    const peopleRow = document.getElementById('peopleRow');
+    peopleRow.innerHTML = people.map(p => `
+      <div class="chip">
+        <span class="avatar" style="background:${p.color}">${escapeHtml(initials(p.name))}</span>
+        <span>${escapeHtml(p.name)}</span>
+        <button onclick="removePerson(${p.id})" title="Remove ${escapeHtml(p.name)}" aria-label="Remove ${escapeHtml(p.name)}">✕</button>
+      </div>
+    `).join('');
+
+    // Payer select
+    const payerSelect = document.getElementById('payerSelect');
+    payerSelect.innerHTML = `<option value="">Split evenly — no one fronted it</option>` +
+      people.map(p => `<option value="${p.id}" ${payerId === p.id ? 'selected' : ''}>${escapeHtml(p.name)} paid</option>`).join('');
+
+    // Items list
+    const list = document.getElementById('itemsList');
+    if(items.length === 0){
+      list.innerHTML = `<div class="empty">No items yet — add one below.</div>`;
+    } else {
+      list.innerHTML = items.map(item => `
+        <div class="item-card">
+          <div class="item-card-head">
+            <div class="item-title">${escapeHtml(item.name)}</div>
+            <div class="rate-field">
+              <span>@</span>
+              <input type="number" min="0" step="0.01" value="${item.rate}"
+                onchange="updateRate(${item.id}, this.value)" aria-label="Rate per unit for ${escapeHtml(item.name)}" />
+            </div>
+            <div class="amount-badge num" data-amount-for="${item.id}">${fmt(itemAmount(item))}</div>
+            <div class="item-card-actions">
+              <button class="row-split" onclick="toggleSplit(${item.id})" title="Split equally">split</button>
+              <button class="row-remove" onclick="removeItem(${item.id})" title="Remove item" aria-label="Remove ${escapeHtml(item.name)}">✕</button>
+            </div>
+          </div>
+          ${people.length === 0 ? `<div class="section-hint">Add people to assign quantities</div>` : `
+          <div class="qty-wrap">
+            ${people.map(p => `
+              <div class="qty-chip">
+                <span class="dot" style="background:${p.color}"></span>
+                <span class="pname">${escapeHtml(p.name)}</span>
+                <input type="number" class="num" min="0" step="any"
+                  value="${trimNum(item.qtys[p.id] || 0)}"
+                  onchange="updateQty(${item.id}, ${p.id}, this.value)"
+                  aria-label="${escapeHtml(p.name)} quantity of ${escapeHtml(item.name)}" />
+              </div>
+            `).join('')}
+          </div>`}
+          ${item.splitOpen ? `
+          <div class="split-panel">
+            <label class="field-label">Total qty
+              <input type="number" id="splitQty_${item.id}" min="0" step="any" placeholder="0" style="width:80px;" />
+            </label>
+            <div class="split-people">
+              ${people.length === 0
+                ? '<span style="font-size:13px;color:var(--muted);">Add people first</span>'
+                : people.map(p => `<label><input type="checkbox" id="splitInc_${item.id}_${p.id}" checked /> ${escapeHtml(p.name)}</label>`).join('')}
+            </div>
+            <div class="split-actions">
+              <button class="btn small" onclick="applySplit(${item.id})">Apply</button>
+              <button class="btn secondary small" onclick="toggleSplit(${item.id})">Cancel</button>
+            </div>
+          </div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    renderTotals();
+    saveState();
+  }
+
+  function renderNumbers(){
+    items.forEach(item => {
+      const cell = document.querySelector(`[data-amount-for="${item.id}"]`);
+      if(cell) cell.textContent = fmt(itemAmount(item));
+    });
+    renderTotals();
+  }
+
+  function renderTotals(){
+    const label = document.getElementById('totalsLabel');
+    const list = document.getElementById('totalsList');
+    const payer = payerId ? people.find(p => p.id === payerId) : null;
+
+    label.innerHTML = payer
+      ? `Settle up <span class="section-hint">everyone pays ${escapeHtml(payer.name)} back</span>`
+      : `Owed per person`;
+
+    if(people.length === 0){
+      list.innerHTML = `<div class="empty">Add people to see the split.</div>`;
+    } else if(payer){
+      const others = people.filter(p => p.id !== payer.id);
+      const payerLine = `
+        <div class="total-line">
+          <span class="who">
+            <span class="avatar" style="background:${payer.color}">${escapeHtml(initials(payer.name))}</span>
+            <span>
+              <span class="name">${escapeHtml(payer.name)}</span>
+              <span class="sub">paid the bill</span>
+            </span>
+          </span>
+          <span class="amt num">${fmt(grandFinalTotal())}</span>
+        </div>`;
+      const oweLines = others.map(p => `
+        <div class="total-line">
+          <span class="who">
+            <span class="avatar" style="background:${p.color}">${escapeHtml(initials(p.name))}</span>
+            <span>
+              <span class="name">${escapeHtml(p.name)}</span>
+              <span class="sub">owes ${escapeHtml(payer.name)}</span>
+            </span>
+          </span>
+          <span class="amt num">${fmt(personTotal(p.id))}</span>
+        </div>
+      `).join('');
+      list.innerHTML = payerLine + oweLines;
+    } else {
+      list.innerHTML = people.map(p => `
+        <div class="total-line">
+          <span class="who">
+            <span class="avatar" style="background:${p.color}">${escapeHtml(initials(p.name))}</span>
+            <span class="name">${escapeHtml(p.name)}</span>
+          </span>
+          <span class="amt num">${fmt(personTotal(p.id))}</span>
+        </div>
+      `).join('');
+    }
+
+    const grand = grandFinalTotal();
+    document.getElementById('grandTotal').textContent = fmt(grand);
+    document.getElementById('stickyTotal').textContent = fmt(grand);
+
+    const { tax, service, discount } = chargeAmounts();
+    const parts = [];
+    if(tax) parts.push(`+tax ${fmt(tax)}`);
+    if(service) parts.push(`+service ${fmt(service)}`);
+    if(discount) parts.push(`−discount ${fmt(discount)}`);
+    document.getElementById('grandBreakdown').textContent = parts.join('  ');
+  }
+
+  /* ---------- copy summary ---------- */
+  function buildSummaryText(){
+    const lines = ['Bill Split Summary', '-------------------'];
+    const payer = payerId ? people.find(p => p.id === payerId) : null;
+    if(payer){
+      lines.push(`${payer.name} paid ${fmt(grandFinalTotal())}`);
+      lines.push('');
+      people.filter(p => p.id !== payer.id).forEach(p => {
+        lines.push(`${p.name} owes ${payer.name}: ${fmt(personTotal(p.id))}`);
+      });
+    } else {
+      people.forEach(p => lines.push(`${p.name}: ${fmt(personTotal(p.id))}`));
+    }
+    lines.push('');
+    lines.push(`Total: ${fmt(grandFinalTotal())}`);
+    return lines.join('\n');
+  }
+
+  function showToast(msg){
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  function copySummary(){
+    const text = buildSummaryText();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(() => showToast('Summary copied')).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); showToast('Summary copied'); }
+    catch(e){ showToast('Could not copy'); }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- utils ---------- */
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  document.getElementById('personInput').addEventListener('keydown', e => { if(e.key === 'Enter') addPerson(); });
+  document.getElementById('itemRateInput').addEventListener('keydown', e => { if(e.key === 'Enter') addItem(); });
+
+  loadState();
+  render();
+</script>
+</body>
+</html>
